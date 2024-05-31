@@ -1,0 +1,89 @@
+version: "3.9"
+
+networks:
+  lotto:
+    name: lotto
+    driver: bridge
+
+services:
+
+  mysql:
+    image: mysql:8.0.35
+    container_name: lotmysql
+    ports:
+      - 3306:3306
+    volumes:
+      - ./mysql:/var/lib/mysql
+    env_file: .env
+    networks:
+      - lotto
+  
+  adminer:
+    image: adminer
+    container_name: lotadminer
+    ports:
+      - 8080:8080
+    environment:
+      - UPLOAD=4096M
+      - MEMORY=512M
+    networks:
+      - lotto
+
+  php:
+    build:
+      context: ./
+      dockerfile: php.dockerfile
+    container_name: lotphp
+    volumes:
+      - ./app:/var/www/html
+    networks:
+      - lotto
+
+  nginx:
+    build:
+      context: ./
+      dockerfile: nginx.dockerfile
+    depends_on:
+      - php
+      - mysql
+    container_name: lotnginx
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./app:/var/www/html
+    networks:
+      - lotto
+
+  composer:
+    image: composer:2.6.6
+    container_name: lotcomposer
+    volumes:
+      - ./app:/var/www/html
+    working_dir: /var/www/html
+    networks:
+      - lotto
+
+  artisan:
+    build:
+      context: .
+      dockerfile: php.dockerfile
+    container_name: lotartisan
+    volumes:
+      - ./app:/var/www/html
+    working_dir: /var/www/html
+    entrypoint: ['php', 'artisan']
+    networks:
+      - lotto
+
+  npm:
+    image: node:22-alpine3.19
+    container_name: lotnpm
+    volumes:
+      - ./app:/var/www/html
+    ports:
+      - 5173:5173
+    working_dir: /var/www/html
+    entrypoint: ['npm']
+    networks:
+      - lotto
