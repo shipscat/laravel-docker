@@ -19,3 +19,7 @@ docker compose run --rm php /bin/sh
 and then - 
 
 chown -R laravel:laravel /var/www/html
+
+or
+
+docker compose run --rm php chown -R laravel:laravel /var/www/html
