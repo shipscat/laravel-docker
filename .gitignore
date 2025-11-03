@@ -4,3 +4,4 @@ mysql/
 .env.backup
 docker-compose.override.yml
 /.vscode
+temp
